@@ -52,7 +52,9 @@ label.f{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
 .pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;margin-top:12px}
 .pool span{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font:600 14px Mitr,sans-serif;border:2px dashed var(--line);color:var(--soft)}
 .pool span.u{background:var(--c,var(--sf));border:0;color:#fff}
-.fams{display:flex;flex-wrap:wrap;gap:6px}
+.fams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fams button{width:100%;justify-content:flex-start;white-space:normal;padding-right:8px!important;overflow-wrap:anywhere;font-size:14px;gap:6px!important;padding-left:4px!important}
+.fams .crest{width:36px;height:36px}.fams .crest svg{width:22px;height:22px}
 .fams button{background:transparent;color:var(--ink);border:2px solid var(--line);min-height:38px;font-size:15px;padding:0 12px}
 .fams button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .fams button.bad{border-color:var(--sf);color:var(--sf2)}
