@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#ff4f9a">
 <title>ถังเหลืองสะเทือนวงการ</title>
 <meta name="claude:search" content="ระบบจับฉลากแลกของขวัญปีใหม่ธีมถังเหลืองสังฆทาน ลงทะเบียนสมาชิกพร้อมกลุ่มครอบครัวและรูปหน้า เช็กอินหน้างานเพื่อรับเลขคิวสุ่ม แล้วให้แต่ละคิวขึ้นมากดสุ่มบนเวทีว่าจะได้ของขวัญของใคร ไม่สุ่มได้ตัวเองหรือคนในบ้านเดียวกัน มีเสียง พลุกระดาษ และหน้าสรุปผลพร้อมคัดลอกไปวางในแชต คล้าย Secret Santa หรือ gift exchange raffle">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -767,7 +768,7 @@ function ctlW(){const c=$('stageCtl');if(c)document.body.style.setProperty('--ct
 addEventListener('resize',()=>{if(document.body.classList.contains('kiosk'))ctlW()});
 $('fs').onclick=()=>{
   const d=document,on=!document.body.classList.contains('kiosk');kiosk(on);
-  try{const p=on?(d.fullscreenElement?null:d.documentElement.requestFullscreen()):(d.fullscreenElement?d.exitFullscreen():null);p&&p.catch(()=>{})}catch(e){}
+  try{if(!on&&d.fullscreenElement){const p=d.exitFullscreen();p&&p.catch(()=>{})}}catch(e){}
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('kiosk'))kiosk(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('kiosk')&&!document.fullscreenElement)kiosk(false)});
