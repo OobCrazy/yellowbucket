@@ -522,7 +522,7 @@ $('list').onclick=e=>{
   else if(a==='edit'){editId=id;draft.name=p.name;draft.family=p.family||'';render();setTimeout(()=>{const i=document.querySelector('[data-f=name]');i&&i.focus()})}
   else if(a==='cancel'){editId=null;render()}
   else if(a==='save'){const n=draft.name.trim();if(!n)return;const d=dupOf(n,id);if(d){flash(dupText(d));return}p.name=n;p.family=draft.family.trim();editId=null;savePerson(id)}
-  else if(a==='pick'){const i=document.createElement('input');i.type='file';i.accept='image/*';if(b.dataset.cap)i.setAttribute('capture',b.dataset.cap);
+  else if(a==='pick'){const i=document.createElement('input');i.type='file';i.accept='image/*';if(b.dataset.cap)i.setAttribute('capture','');
     i.onchange=async()=>{if(!i.files[0])return;try{S.people[id].img=await resize(i.files[0]);savePerson(id)}catch(err){flash('เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG')}};i.click()}
   else if(a==='noimg'){p.img='';savePerson(id)}
   else if(a==='del'){if(involved){flash(`${p.name} อยู่ในผลสุ่มแล้ว ลบไม่ได้`);return}twoStep(b,'ลบ',()=>{delete S.people[id];savePerson(id)})}
@@ -641,8 +641,7 @@ function renderRoster(all,fams){
       <div class="acts"><button class="sm" data-a="save" data-id="${p.id}">บันทึก</button></div>
       <div class="photo"><span class="hint" style="margin:0">รูปหน้า:</span>
        <button class="alt sm" data-a="pick" data-cap="" data-id="${p.id}">เลือกรูป</button>
-       <button class="alt sm" data-a="pick" data-cap="user" data-id="${p.id}">กล้องหน้า</button>
-       <button class="alt sm" data-a="pick" data-cap="environment" data-id="${p.id}">กล้องหลัง</button>
+       <button class="alt sm" data-a="pick" data-cap="cam" data-id="${p.id}">ถ่ายรูป</button>
        ${p.img?`<button class="alt sm" data-a="noimg" data-id="${p.id}">ใช้อวาตาร์</button>`:''}</div>
       <div class="danger"><button class="alt sm" data-a="del" data-id="${p.id}">ลบคนนี้</button></div></div>`:''}</li>`}).join('')||'<li class="hint">ยังไม่มีรายชื่อ เพิ่มได้จากกล่องด้านซ้าย</li>';
 }
