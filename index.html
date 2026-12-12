@@ -224,6 +224,29 @@ header{background:var(--glass2)!important;backdrop-filter:blur(8px);-webkit-back
 .stage{background:var(--glass);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .rev{background:var(--glass2)}
 .up-next{background:var(--glass2);border-radius:999px;padding:4px 12px}
+
+/* costume vote */
+.vhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.vstep{font:600 clamp(18px,2.4vw,24px) Mitr,sans-serif;margin:6px 0 2px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:12px 0}
+.vgrid button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:12px 6px 10px;min-height:128px;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:20px;position:relative;box-shadow:none;font-size:15px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.vgrid button .face{width:64px;height:64px}
+.vgrid button.on{border-color:var(--sf);background:color-mix(in srgb,var(--sf) 20%,transparent);box-shadow:0 0 0 3px var(--sf)}
+.vgrid button .ok{position:absolute;top:6px;right:6px;background:var(--ok);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.vres{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:18px;margin:22px 0}
+.vcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 14px;border-radius:26px;background:var(--glass2);border:3px solid var(--line);min-width:150px;animation:in .55s cubic-bezier(.3,1.5,.5,1) both}
+.vcard .face{width:104px;height:104px}
+.vcard b{font-size:22px}
+.vcard .pts{font:600 30px Mitr,sans-serif;color:var(--sf)}
+.vcard .rk{font:600 17px Mitr,sans-serif;color:var(--soft)}
+.vcard.r1{border-color:#ffd76a;box-shadow:0 0 36px #ffcc3399}
+.vcard.r1 .face{width:150px;height:150px}
+.vcard.r1 b{font-size:30px}
+.vcard.q{opacity:.75}.vcard.q .qm{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;font:600 56px Mitr,sans-serif;background:var(--line);color:var(--ink)}
+.vcrown{font-size:44px;line-height:1;margin-bottom:-6px}
+.vbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.vbig{font-size:19px;min-height:56px;padding:0 28px}
+.vtitle{text-align:center;font:600 clamp(26px,4vw,44px) Mitr,sans-serif;margin:8px 0 0}
 </style>
 <script>window.FB_CONFIG={apiKey:"AIzaSyDC7cYqremQqa_3b8RR1KFvPNFNZ9Lob-c",authDomain:"yellowbucketrandom.firebaseapp.com",projectId:"yellowbucketrandom",storageBucket:"yellowbucketrandom.firebasestorage.app",messagingSenderId:"7360960113",appId:"1:7360960113:web:e5080927ca29afe4512dd0"};</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -237,7 +260,7 @@ header{background:var(--glass2)!important;backdrop-filter:blur(8px);-webkit-back
    <div><h1>ถังเหลืองสะเทือนวงการ</h1><p>แก๊งลูกหลานยายจ๊อยคนเก่ง · จับฉลากแลกของขวัญ</p></div>
    <div class="status wait" id="status">กำลังเชื่อมต่อ...</div>
   </div>
-  <nav id="nav"><a href="#roster" data-t="roster">รายชื่อ & เช็กอิน</a><a href="#stage" data-t="stage">เวทีจับฉลาก</a><a href="#summary" data-t="summary">สรุปผล</a></nav>
+  <nav id="nav"><a href="#roster" data-t="roster">รายชื่อ & เช็กอิน</a><a href="#stage" data-t="stage">เวทีจับฉลาก</a><a href="#summary" data-t="summary">สรุปผล</a><a href="#vote" data-t="vote">โหวตชุด</a></nav>
  </div>
 </header>
 
@@ -343,6 +366,17 @@ header{background:var(--glass2)!important;backdrop-filter:blur(8px);-webkit-back
   </div>
  </div>
 </section>
+<!-- VOTE -->
+<section id="v-vote" class="hide">
+ <div class="card">
+  <div class="vhead"><h2>โหวตชุดคัลเลอร์ฟูล & สายมู</h2><span class="hint" id="vProg"></span></div>
+  <div id="vBody"></div>
+  <div class="row" style="margin-top:24px;border-top:2px solid var(--line);padding-top:14px">
+   <button class="alt sm" id="vBack">ย้อนกลับ 1 ขั้น</button>
+   <button class="alt sm" id="vReset">ล้างผลโหวตทั้งหมด</button>
+  </div>
+ </div>
+</section>
 </main>
 <div id="combo" role="listbox"></div>
 <canvas id="fx"></canvas>
@@ -357,6 +391,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* ---------- state & storage ---------- */
 let S={people:{},n:0,draw:{}};   // people: id -> {name,family,img,queue,t}; draw: giverId -> {r,saved,t}
 try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.people)S=Object.assign(S,v)}catch(e){}
+if(!S.vote||typeof S.vote!=='object')S.vote={votes:{},stage:0};if(!S.vote.votes)S.vote.votes={};
 let mode='wait',db=null,readyPeople=false,readyCfg=false,readyDraw=false;
 let note='',noteT=0;
 function flash(m){note=m;noteT=Date.now();$('warn').textContent=m;setTimeout(()=>{if(Date.now()-noteT>=5900)render()},6000)}
@@ -392,6 +427,7 @@ function goOnline(d){
     const first=!readyDraw&&!seeded;S.draw=r;if(!s.metadata.fromCache)readyDraw=true;
     if(first){seeded=true;Object.keys(r).forEach(k=>seen.add(k))}
     cache();done();detectNew();render()},err);
+  db.doc('game/vote').onSnapshot(s=>{const d=s.exists?s.data():{};const prev=S.vote.stage||0;S.vote={votes:Object.assign({},d.votes||{}),stage:+d.stage||0};cache();if(S.vote.stage>prev&&tab==='vote'){vFx(S.vote.stage>=vFinal()?5:S.vote.stage)}render()},e=>console.warn(e));
 }
 
 /* ---------- helpers ---------- */
@@ -658,13 +694,13 @@ addEventListener('scroll',()=>{if(cbIn&&document.contains(cbIn))cbShow(cbIn);els
 
 /* ---------- render ---------- */
 let tab='roster';
-function route(){if(location.hash!=='#stage'&&document.body.classList.contains('kiosk'))kiosk(false);tab=['roster','stage','summary'].includes(location.hash.slice(1))?location.hash.slice(1):'roster';render()}
+function route(){if(location.hash!=='#stage'&&document.body.classList.contains('kiosk'))kiosk(false);tab=['roster','stage','summary','vote'].includes(location.hash.slice(1))?location.hash.slice(1):'roster';render()}
 addEventListener('hashchange',route);
 
 function render(){
   buildFam();
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
-  ['roster','stage','summary'].forEach(t=>$('v-'+t).classList.toggle('hide',t!==tab));
+  ['roster','stage','summary','vote'].forEach(t=>$('v-'+t).classList.toggle('hide',t!==tab));
   const all=P(),ch=checked();
   // global warnings
   const fams={};all.forEach(p=>{const f=fam(p);if(f)fams[f]=(fams[f]||0)+1});
@@ -679,6 +715,7 @@ function render(){
   if(tab==='roster')renderRoster(all,fams);
   if(tab==='stage')renderStage();
   if(tab==='summary')renderSummary();
+  if(tab==='vote')renderVote();
 }
 function renderRoster(all,fams){
   const N=qN();$('nVal').textContent=N;
@@ -879,6 +916,79 @@ $('undo').onclick=function(){
   twoStep(this,'ยกเลิกผลล่าสุด',()=>{delete S.draw[last[0]];seen.delete(last[0]);saveDraw()});
 };
 $('clearDraw').onclick=function(){twoStep(this,'ล้างผลสุ่มทั้งหมด',()=>{S.draw={};seen.clear();saveDraw()})};
+
+/* ---------- costume vote ---------- */
+let vSel=null,vPick=null;
+function voters(){const c=checked();return c.length?c:P().sort((a,b)=>(a.t||0)-(b.t||0))}
+function vSave(part){
+  if(part==='reset')S.vote={votes:{},stage:0};
+  else{if(part.votes)Object.assign(S.vote.votes,part.votes);if('stage' in part)S.vote.stage=part.stage}
+  cache();render();
+  if(mode==='online'){
+    let p;try{p=(window.FB_CONFIG&&part!=='reset')?db.doc('game/vote').set(part,{merge:true}):db.doc('game/vote').set(JSON.parse(JSON.stringify(S.vote)))}catch(e){fail(e)}
+    Promise.resolve(p).catch(fail)}
+}
+function vTally(){
+  const vs=voters(),ids=new Set(vs.map(p=>p.id)),cnt={};
+  for(const [v,t] of Object.entries(S.vote.votes||{}))if(ids.has(v)&&ids.has(t))cnt[t]=(cnt[t]||0)+1;
+  const R=vs.filter(p=>cnt[p.id]).map(p=>Object.assign({n:cnt[p.id]},p)).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'th'));
+  let r=0,prev=null;R.forEach((p,i)=>{if(p.n!==prev){r=i+1;prev=p.n}p.rk=r});return R; // ties share a rank
+}
+const vCut=(R,k)=>R.filter(p=>p.rk<=k);
+const vGroups=R=>[...new Set(vCut(R,3).map(p=>p.rk))].sort((a,b)=>b-a); // reveal order: lowest rank first
+const vFinal=()=>2+vGroups(vTally()).length;
+const PRIZE={1:'1,000',2:'500',3:'300'};
+const vShuf=a=>a.slice().sort((x,y)=>hash(x.id+'v')-hash(y.id+'v'));
+function vFx(n){unlock();if(n<=2){gong();tone(660,.3,'triangle',.2,.08)}else if(n<5){bell();tone(880,.2,'triangle',0,.1)}else{fanfare();bell();boom()}}
+function vCard(p,opt={}){return `<div class="vcard ${opt.cls||''}" style="animation-delay:${opt.d||0}ms">${opt.crown?'<svg class="vcrown" viewBox="0 0 64 40" width="64" height="40" aria-hidden="true"><path d="M4 36L8 8l14 14L32 2l10 20L56 8l4 28z" fill="#ffd76a" stroke="#d99a00" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="24" r="4" fill="#ff4f9a"/></svg>':''}${opt.rk?`<div class="rk">${opt.rk}</div>`:''}${face(p)}<b>${esc(p.name)}</b>${famTag(fam(p))}${opt.pts!=null?`<div class="pts">${opt.pts} คะแนน</div>`:''}</div>`}
+function renderVote(){
+  const vs=voters(),votes=S.vote.votes||{},done=vs.filter(p=>votes[p.id]).length,st=S.vote.stage||0;
+  $('vProg').textContent=`โหวตแล้ว ${done}/${vs.length} คน`;
+  $('vBack').disabled=st===0&&!vSel;
+  let h='';
+  if(st===0){
+    if(vs.length<2){h='<p class="hint">ต้องมีรายชื่ออย่างน้อย 2 คน</p>'}
+    else if(!vSel){
+      h=`<p class="vstep">1. ใครกำลังโหวต?</p><p class="hint" style="margin:0">แตะชื่อตัวเอง (โหวตเป็นความลับ ระบบไม่บอกว่าใครโหวตให้ใคร)</p>
+      <div class="vgrid">${vs.map(p=>`<button data-v="${p.id}">${votes[p.id]?'<span class="ok">โหวตแล้ว</span>':''}${face(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>
+      <div class="vbtns">${done>=vs.length?`<button class="vbig" id="vGo">โหวตครบแล้ว! ประกาศท็อป 5</button>`:`<button class="alt vbig" id="vGo">สรุปผลเลย (ยังโหวตไม่ครบ)</button>`}</div>`;
+    }else{
+      const me=byId(vSel);
+      h=`<p class="vstep">2. ${esc(me?me.name:'')} โหวตให้ใคร?</p><p class="hint" style="margin:0">เลือก 1 คนที่แต่งสีจัดเต็มที่สุด (5 สีขึ้นไป ไม่นับรองเท้า/ถุงเท้า) โหวตตัวเองไม่ได้</p>
+      <div class="vgrid">${vs.filter(p=>p.id!==vSel).map(p=>`<button data-t="${p.id}" class="${vPick===p.id?'on':''}">${face(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>
+      <div class="vbtns"><button class="alt vbig" id="vCancel">ย้อนกลับ</button><button class="vbig" id="vOk" ${vPick?'':'disabled'}>ยืนยันโหวต</button></div>`;
+    }
+  }else{
+    const R=vTally(),t5=vCut(R,5),t3=vCut(R,3),G=vGroups(R);
+    if(!R.length)h='<p class="hint">ยังไม่มีคะแนนโหวต</p>';
+    else if(st===1)h=`<p class="vtitle">ท็อป ${t5.length} ชุดคัลเลอร์ฟูล & สายมู</p><p class="hint" style="text-align:center">ยังไม่เรียงลำดับ</p><div class="vres">${vShuf(t5).map((p,i)=>vCard(p,{d:i*250})).join('')}</div><div class="vbtns"><button class="vbig" id="vNext">ประกาศท็อป 3</button></div>`;
+    else if(st===2)h=`<p class="vtitle">ท็อป 3</p><p class="hint" style="text-align:center">ยังไม่เรียงลำดับ${t3.length>3?' (มีคะแนนเท่ากันเลยเกิน 3 คน)':''}</p><div class="vres">${vShuf(t3).map((p,i)=>vCard(p,{d:i*300})).join('')}</div><div class="vbtns"><button class="vbig" id="vNext">ประกาศอันดับ ${G[0]}</button></div>`;
+    else{
+      const shown=new Set(G.slice(0,st-2)),nextRk=G[st-2];
+      const by=k=>t3.filter(p=>p.rk===k),ord=[...by(2),...by(1),...t3.filter(p=>p.rk===3)];
+      const cards=ord.map(p=>{const tie=by(p.rk).length>1;return shown.has(p.rk)?vCard(p,{cls:p.rk===1?'r1':'',crown:p.rk===1,rk:`อันดับ ${p.rk}${tie?' (คะแนนเท่ากัน)':''}<br>รางวัล ${PRIZE[p.rk]} บาท`,pts:p.n}):`<div class="vcard q"><div class="rk">อันดับ ${p.rk}</div><div class="qm">?</div><b>???</b></div>`}).join('');
+      const ties=G.filter(k=>by(k).length>1);
+      h=`<p class="vtitle">${nextRk?'ประกาศคะแนน':'ชุดคัลเลอร์ฟูล & สายมู แห่งปี!'}</p><div class="vres">${cards}</div>
+      ${nextRk?`<div class="vbtns"><button class="vbig" id="vNext">ประกาศอันดับ ${nextRk}</button></div>`:''}
+      ${!nextRk&&ties.length?`<p class="hint" style="text-align:center">มีคะแนนเท่ากันที่อันดับ ${ties.join(', ')}</p>`:''}
+      ${!nextRk&&R.length>t3.length?`<p class="hint" style="text-align:center">อันดับอื่น ๆ: ${R.slice(t3.length).map(p=>`${esc(p.name)} ${p.n}`).join(' · ')}</p>`:''}`;
+    }
+  }
+  $('vBody').innerHTML=h;
+}
+$('vBody').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){vSel=b.dataset.v;vPick=S.vote.votes[vSel]||null;render();scrollTo({top:0,behavior:'smooth'});return}
+  if(b.dataset.t){vPick=b.dataset.t;render();return}
+  if(b.id==='vCancel'){vSel=vPick=null;render();return}
+  if(b.id==='vOk'&&vSel&&vPick){const me=byId(vSel);vSave({votes:{[vSel]:vPick}});unlock();bell();flash(`บันทึกโหวตของ ${me?me.name:''} แล้ว ขอบคุณครับ`);vSel=vPick=null;render();return}
+  if(b.id==='vGo'){const vs=voters(),d=vs.filter(p=>S.vote.votes[p.id]).length;
+    if(d<vs.length&&!b.dataset.arm){twoStep(b,b.textContent,()=>{});return}
+    vSave({stage:1});vFx(1);return}
+  if(b.id==='vNext'){const F=vFinal(),ns=S.vote.stage+1;if(ns>F)return;vSave({stage:ns});vFx(ns===F?5:ns);return}
+};
+$('vBack').onclick=()=>{if(vSel){vSel=vPick=null;render();return}if(S.vote.stage>0)vSave({stage:S.vote.stage-1})};
+$('vReset').onclick=function(){twoStep(this,'ล้างผลโหวตทั้งหมด',()=>{vSel=vPick=null;vSave('reset')})};
 
 Object.keys(S.draw).forEach(k=>seen.add(k));
 route();
